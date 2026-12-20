@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Mahakal Global Exim website
 
 Static, SEO-first corporate website built with Astro, strict TypeScript, Tailwind CSS v4, Astro Content Collections, Zod, Astro Image, Lucide icons, GSAP, and `@astrojs/sitemap`.
@@ -86,3 +87,7 @@ Run `npm run build` and deploy the generated `dist/` directory to any static hos
 ## Generated visual assets
 
 Four original raster assets were generated for this project and saved in `src/assets/`: `hero-agri-export.png`, `spices-botanicals.png`, `grains-pulses.png`, and `export-packaging-quality.png`. They contain no logo, text, or certification claim. The original Mahakal logo was copied unchanged from the supplied `image/` folder.
+=======
+# client-business-website
+static normal
+>>>>>>> 98f57e47260795236049bd4b3c8d7cf2c4490468
