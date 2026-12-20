@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { Mail, Phone, MapPin, Menu, X, ChevronDown } from '@lucide/astro';
+import logo from '@/assets/mahakal-global-exim-logo.png';
+import { company } from '@/data/company';
+import { navigation } from '@/data/navigation';
+import { categories } from '@/data/categories';
+const path = Astro.url.pathname;
+---
+<div class="topbar">
+  <div class="container top-inner">
+    <div class="top-links">
+      {company.email ? <a href={`mailto:${company.email}`}><Mail size={14}/>{company.email}</a> : <span><Mail size={14}/> Email to be confirmed</span>}
+      {company.phone ? <a href={`tel:${company.phone}`}><Phone size={14}/>{company.phone}</a> : <span><Phone size={14}/> Phone to be confirmed</span>}
+      <span><MapPin size={14}/>{company.location}</span>
+    </div>
+    {company.whatsapp ? <a href={`https://wa.me/${company.whatsapp}`} rel="noopener">WhatsApp</a> : <span>Buyer enquiries welcome</span>}
+  </div>
+</div>
+<header class="site-header" data-header>
+  <div class="container nav-wrap">
+    <a class="brand" href="/" aria-label={`${company.name} home`}><Image src={logo} alt={company.name} width={250} loading="eager" /></a>
+    <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation"><Menu class="menu-open"/><X class="menu-close"/></button>
+    <nav id="primary-navigation" aria-label="Primary navigation">
+      <ul>
+        {navigation.map((item) => item.label === 'Products' ? (
+          <li class="has-submenu"><a class:list={{ active: path.startsWith('/products') }} href={item.href}>{item.label}<ChevronDown size={15}/></a><button class="submenu-toggle" type="button" aria-label="Toggle product menu" aria-expanded="false"><ChevronDown size={16}/></button>
+            <ul class="submenu">
+              <li><a href="/products/">All Products</a></li>
+              {categories.map(category => <li><a href={`/products/category/${category.slug}/`}>{category.title}</a></li>)}
+            </ul>
+          </li>
+        ) : <li><a class:list={{ active: path === item.href }} href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <button class="btn btn-green quote-desktop" type="button" data-open-quote>Get a Quote</button>
+  </div>
+</header>
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const nav = document.querySelector<HTMLElement>('#primary-navigation');
+  const setMenu = (open:boolean) => { toggle?.setAttribute('aria-expanded', String(open)); nav?.classList.toggle('open', open); };
+  toggle?.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.querySelectorAll<HTMLButtonElement>('.submenu-toggle').forEach(btn => btn.addEventListener('click', () => { const open = btn.getAttribute('aria-expanded') !== 'true'; btn.setAttribute('aria-expanded', String(open)); btn.closest('.has-submenu')?.classList.toggle('submenu-open', open); }));
+  window.addEventListener('scroll', () => header?.classList.toggle('scrolled', window.scrollY > 20), { passive: true });
+</script>
+<style>
+  .topbar{padding:.48rem 0;color:#dbe7ff;background:#061b4f;font-size:.78rem}.top-inner,.top-links{display:flex;align-items:center;justify-content:space-between;gap:1.25rem}.top-links{justify-content:flex-start}.topbar a,.topbar span{display:inline-flex;align-items:center;gap:.35rem}.site-header{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.96);border-bottom:1px solid #edf0f4;backdrop-filter:blur(12px);transition:box-shadow .2s}.site-header.scrolled{box-shadow:0 10px 30px rgba(6,27,79,.09)}.nav-wrap{display:flex;min-height:5.25rem;align-items:center;gap:1.7rem}.brand{margin-right:auto}.brand img{display:block;width:230px;height:auto}.site-header nav>ul{display:flex;align-items:center;gap:.1rem;margin:0;padding:0;list-style:none}.site-header nav a{display:flex;align-items:center;gap:.25rem;padding:.75rem .72rem;color:#334155;font-size:.91rem;font-weight:650}.site-header nav a:hover,.site-header nav a.active{color:#07266c}.has-submenu{position:relative}.submenu{position:absolute;top:calc(100% + .3rem);left:0;width:230px;margin:0;padding:.55rem;visibility:hidden;opacity:0;list-style:none;border:1px solid #e5eaf0;border-radius:.8rem;background:#fff;box-shadow:var(--shadow);transform:translateY(8px);transition:.2s}.has-submenu:hover .submenu,.has-submenu:focus-within .submenu{visibility:visible;opacity:1;transform:none}.submenu a{border-radius:.45rem}.submenu a:hover{background:#f1f6ef}.submenu-toggle,.menu-toggle{display:none}.menu-close{display:none}.quote-desktop{white-space:nowrap}@media(max-width:950px){.top-links span:last-child{display:none}.site-header nav{position:absolute;top:100%;left:0;width:100%;display:none;padding:.75rem 1rem 1.25rem;background:#fff;border-top:1px solid #edf0f4;box-shadow:0 15px 25px rgba(6,27,79,.08)}.site-header nav.open{display:block}.site-header nav>ul{display:block}.site-header nav a{padding:.8rem}.menu-toggle{display:grid;place-items:center;border:0;background:transparent;color:#07266c}.menu-toggle[aria-expanded="true"] .menu-open{display:none}.menu-toggle[aria-expanded="true"] .menu-close{display:block}.quote-desktop{display:none}.has-submenu>a svg{display:none}.submenu-toggle{position:absolute;right:.25rem;top:.5rem;display:grid;width:2.5rem;height:2.5rem;place-items:center;border:0;background:transparent}.submenu{position:static;display:none;width:auto;margin-left:.8rem;visibility:visible;opacity:1;border:0;box-shadow:none;transform:none}.submenu-open .submenu{display:block}}@media(max-width:600px){.top-links span:nth-child(2),.top-inner>span{display:none}.brand img{width:190px}.nav-wrap{min-height:4.6rem}.topbar{font-size:.72rem}}
+</style>

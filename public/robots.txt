@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /products/
+Disallow: /insights/
+
+Sitemap: https://www.mahakalglobalexim.com/sitemap-index.xml

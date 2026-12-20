@@ -1,0 +1,17 @@
+---
+import { company } from '@/data/company';
+import { getDictionary } from '@/i18n/utils';
+import type { Locale } from '@/i18n/config';
+interface Props { locale?: Locale }
+const { locale='en' }=Astro.props; const t=getDictionary(locale);
+const message=encodeURIComponent('Hello Mahakal Global Exim, I am interested in your fresh fruit products. Please share more details.');
+const href=company.whatsapp?`https://wa.me/${company.whatsapp.replace(/\D/g,'')}?text=${message}`:'';
+const showPreview=import.meta.env.DEV&&!href;
+---
+{href&&<a class="floating-wa" href={href} target="_blank" rel="noopener noreferrer" aria-label={t.common.chat} title={t.common.chat}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.7 9.7 0 0 0-8.3 14.7L2.4 22l5.5-1.3A9.8 9.8 0 1 0 12 2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.8-3.1-.2-.3A8 8 0 1 1 12 19.7Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.5-.3Z"/></svg><span>{t.common.chat}</span>
+</a>}
+{showPreview&&<button class="floating-wa preview" type="button" disabled aria-label="WhatsApp preview — configure company.whatsapp" title="Development preview: configure company.whatsapp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.7 9.7 0 0 0-8.3 14.7L2.4 22l5.5-1.3A9.8 9.8 0 1 0 12 2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3.2.8.8-3.1-.2-.3A8 8 0 1 1 12 19.7Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.3 0-.4.1-.5l.4-.5.2-.4c.1-.1 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.6-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1 0-.1-.2-.2-.5-.3Z"/></svg><span>Configure WhatsApp number</span>
+</button>}
+<style>.floating-wa{position:fixed;right:max(1.5rem,calc(1rem + env(safe-area-inset-right)));bottom:max(1.5rem,calc(1rem + env(safe-area-inset-bottom)));z-index:80;display:grid;width:3.9rem;height:3.9rem;padding:0;place-items:center;border:0;border-radius:50%;color:#fff;background:#25d366;box-shadow:0 12px 34px rgba(8,70,38,.3);transition:transform .2s}.floating-wa::before{content:'';position:absolute;inset:-.45rem;border:2px solid rgba(37,211,102,.35);border-radius:inherit;animation:wa-pulse 2.8s ease-out infinite}.floating-wa:hover{transform:scale(1.07)}.floating-wa svg{width:1.8rem;height:1.8rem;fill:currentColor}.floating-wa span{position:absolute;right:calc(100% + .7rem);width:max-content;padding:.45rem .7rem;border-radius:.45rem;color:#fff;background:#061b4f;font-size:.75rem;opacity:0;pointer-events:none;transform:translateX(.5rem);transition:.2s}.floating-wa:hover span,.floating-wa:focus-visible span{opacity:1;transform:none}.floating-wa.preview{cursor:not-allowed;filter:saturate(.55)}.floating-wa.preview:hover{transform:none}.floating-wa.preview span{opacity:1}@keyframes wa-pulse{0%,55%{opacity:.75;transform:scale(.86)}100%{opacity:0;transform:scale(1.22)}}dialog[open]~.floating-wa{visibility:hidden}@media(max-width:600px){.floating-wa{right:max(1rem,calc(.65rem + env(safe-area-inset-right)));bottom:max(1rem,calc(.65rem + env(safe-area-inset-bottom)));width:3.55rem;height:3.55rem}.floating-wa span{display:none}}@media(prefers-reduced-motion:reduce){.floating-wa::before{animation:none}}</style>

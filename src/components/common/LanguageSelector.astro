@@ -1,0 +1,32 @@
+---
+import { ChevronDown, Check } from '@lucide/astro';
+import { localeMeta, regions, type Locale } from '@/i18n/config';
+import { getDictionary, localizePath } from '@/i18n/utils';
+interface Props { locale?: Locale; pathname: string }
+const { locale='en', pathname }=Astro.props; const t=getDictionary(locale); const current=localeMeta[locale];
+---
+<div class="language-selector" data-language-selector>
+  <button class="language-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" data-language-trigger>
+    <span aria-hidden="true">{current.symbol}</span><span>{current.region}</span><ChevronDown size={16}/>
+  </button>
+  <div class="language-menu" role="listbox" aria-label={t.nav.chooseRegion} data-language-menu hidden>
+    <strong>{t.nav.chooseRegion}</strong>
+    {regions.map((region,index)=><a role="option" aria-selected={region.locale===locale && (region.locale!=='en'||index===1) ? 'true':'false'} href={localizePath(pathname,region.locale as Locale)} data-locale={region.locale}>
+      <span class="region-symbol" aria-hidden="true">{region.symbol}</span><span><b>{region.region}</b><small>{region.native}</small></span>{region.locale===locale && (region.locale!=='en'||index===1)&&<Check size={17}/>} 
+    </a>)}
+  </div>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-language-selector]').forEach(selector=>{
+    const trigger=selector.querySelector<HTMLButtonElement>('[data-language-trigger]');
+    const menu=selector.querySelector<HTMLElement>('[data-language-menu]');
+    const options=[...selector.querySelectorAll<HTMLAnchorElement>('[role="option"]')];
+    const close=(focus=false)=>{if(menu)menu.hidden=true;trigger?.setAttribute('aria-expanded','false');selector.classList.remove('open');if(focus)trigger?.focus()};
+    const open=()=>{if(menu)menu.hidden=false;trigger?.setAttribute('aria-expanded','true');selector.classList.add('open');options.find(x=>x.getAttribute('aria-selected')==='true')?.focus()||options[0]?.focus()};
+    trigger?.addEventListener('click',()=>trigger.getAttribute('aria-expanded')==='true'?close():open());
+    selector.addEventListener('keydown',event=>{if(event.key==='Escape')close(true);if((event.key==='ArrowDown'||event.key==='ArrowUp')&&!menu?.hidden){event.preventDefault();const i=options.indexOf(document.activeElement as HTMLAnchorElement);options[(i+(event.key==='ArrowDown'?1:-1)+options.length)%options.length]?.focus()}});
+    document.addEventListener('click',event=>{if(!selector.contains(event.target as Node))close()});
+    options.forEach(option=>option.addEventListener('click',()=>localStorage.setItem('mge-locale',option.dataset.locale||'en')));
+  });
+</script>
+<style>.language-selector{position:relative}.language-trigger{display:flex;min-height:2.8rem;align-items:center;gap:.45rem;border:1px solid #cad5e2;border-radius:.7rem;padding:.55rem .75rem;color:#17314c;background:#fff;font-size:.82rem;font-weight:750;cursor:pointer}.language-trigger svg{transition:transform .2s}.language-selector.open .language-trigger svg{transform:rotate(180deg)}.language-menu{position:absolute;z-index:150;top:calc(100% + .65rem);right:0;width:min(340px,calc(100vw - 1.5rem));padding:.7rem;border:1px solid #e3e8ef;border-radius:.9rem;background:#fff;box-shadow:0 24px 70px rgba(6,27,79,.18);transform-origin:top right;animation:menu-in .18s ease-out}.language-menu>strong{display:block;padding:.5rem .6rem;color:#238a12;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em}.language-menu a{display:grid;grid-template-columns:2.2rem 1fr auto;align-items:center;gap:.65rem;padding:.65rem;border-radius:.6rem;color:#33475e}.language-menu a:hover,.language-menu a[aria-selected="true"]{color:#07266c;background:#edf7e9}.language-menu b,.language-menu small{display:block}.language-menu b{font-size:.86rem}.language-menu small{color:#64748b;font-size:.74rem}.region-symbol{font-size:1.45rem}.language-menu svg{color:#238a12}@keyframes menu-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}@media(max-width:1100px){.language-trigger span:nth-child(2){display:none}}@media(max-width:950px){.language-selector{margin:.65rem .8rem}.language-trigger span:nth-child(2){display:inline}.language-menu{right:auto;left:0}}</style>

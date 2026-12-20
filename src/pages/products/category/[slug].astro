@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { categories } from '@/data/categories';
+import { fruitProducts } from '@/data/fruits';
+export function getStaticPaths(){return categories.map(category=>({params:{slug:category.slug},props:{category}}))}
+const {category}=Astro.props; const products=fruitProducts.filter(p=>p.category===category.slug);
+---
+<BaseLayout title={`${category.title} from India — Draft Catalog`} description={`${category.description} Product availability and specifications require confirmation.`} pathname={`/products/category/${category.slug}/`} noindex>
+  <PageHero eyebrow="Fresh fruit category" title={category.title} description={category.description} current={category.title}/>
+  <section class="section"><div class="container"><div class="notice">This category and its products are placeholders for company review. No availability or supply claim is made.</div><div class="products">{products.length?<div class="grid-3">{products.map(p=><ProductCard product={p}/>)}</div>:<p>No draft products have been added to this category.</p>}</div></div></section>
+</BaseLayout>
+<style>.products{margin-top:2rem}</style>

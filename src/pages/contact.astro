@@ -1,0 +1,17 @@
+---
+import { Mail, Phone, MessageCircle, MapPin, CircleAlert } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import EnquiryForm from '@/components/forms/EnquiryForm.astro';
+import FAQ from '@/components/common/FAQ.astro';
+import { company } from '@/data/company';
+import GoogleMap from '@/components/common/GoogleMap.astro';
+const fallbackAddress='Sangharsh Nagar, Chandivali, Powai, Mumbai, Maharashtra 400072';
+---
+<BaseLayout title="Contact Us" description="Send a product sourcing or trade enquiry to Mahakal Global Exim with product, quantity, destination, packaging, and shipment details." pathname="/contact/">
+  <PageHero eyebrow="Contact us" title="Let’s discuss your next sourcing requirement." description="Share the details behind your enquiry so the team can assess the right product and trade path." current="Contact Us"/>
+  <section class="section contact-section"><div class="container contact-grid"><aside><span class="eyebrow">Get in touch</span><h2 class="heading">Direct details will appear once verified.</h2><div class="contact-cards"><div><span class="icon-box"><Phone/></span><p><small>Phone</small><b>{company.phone||'+91 9137808109'}</b></p></div><div><span class="icon-box"><MessageCircle/></span><p><small>WhatsApp</small><b>{company.whatsapp||'+91 9137808109'}</b></p></div><div><span class="icon-box"><Mail/></span><p><small>Email</small><b>{company.email||'mahakalglobalexim30@gmail.com'}</b></p></div><div><span class="icon-box"><MapPin/></span><p><small>Business address</small><b>{company.address||fallbackAddress}</b></p></div></div><div class="contact-alert"><CircleAlert/><p>No map or direct contact link is shown until the business address and contact details are confirmed.</p></div></aside><div><h2 class="form-title">Send your requirement</h2><p class="muted">Fields marked * are required.</p><EnquiryForm id="contact-enquiry-form" /></div></div></section>
+  <section class="section faq-contact"><div class="container grid-2"><div><span class="eyebrow">Buyer FAQ</span><h2 class="heading">Before you enquire.</h2><p class="lead">Helpful context for products, samples, packaging, shipping terms, documents, and quotation preparation.</p></div><FAQ/></div></section>
+  <GoogleMap/>
+</BaseLayout>
+<style>.contact-section{background:#f7f9f5}.contact-grid{display:grid;grid-template-columns:.75fr 1.25fr;gap:2.5rem;align-items:start}.contact-cards{display:grid;gap:.75rem}.contact-cards>div{display:flex;align-items:center;gap:1rem;padding:1rem;border:1px solid #dce4ec;border-radius:.8rem;background:#fff}.contact-cards p{margin:0}.contact-cards small,.contact-cards b{display:block}.contact-cards small{color:#238a12;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}.contact-cards b{color:#1d344e}.contact-alert{display:flex;gap:.7rem;margin-top:1rem;padding:1rem;border-radius:.75rem;color:#5f510d;background:#fff5ca}.contact-alert svg{flex:none}.contact-alert p{margin:0;font-size:.85rem}.form-title{margin:0;color:#061b4f;font:800 2rem Manrope,sans-serif}.faq-contact{background:#fff}@media(max-width:900px){.contact-grid{grid-template-columns:1fr}}</style>

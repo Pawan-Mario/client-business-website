@@ -1,0 +1,35 @@
+---
+import { PackageCheck, Sprout, ShieldCheck } from '@lucide/astro';
+import FruitOrbitCarousel from '@/components/home/FruitOrbitCarousel.astro';
+import { company } from '@/data/company';
+import { getDictionary, localizePath } from '@/i18n/utils';
+import type { Locale } from '@/i18n/config';
+import { fruitHeroCopy } from '@/i18n/fruit-copy';
+interface Props { locale?:Locale }
+const { locale='en' }=Astro.props; const t=getDictionary(locale); const hero=fruitHeroCopy[locale];
+const whatsapp=company.whatsapp?`https://wa.me/${company.whatsapp.replace(/\D/g,'')}?text=${encodeURIComponent('Hello Mahakal Global Exim, I am interested in your fresh fruit products. Please share more details.')}`:'';
+---
+<section class="premium-hero" data-animated-hero>
+  <div class="hero-mesh" aria-hidden="true"></div>
+  <div class="container premium-hero-grid">
+    <div class="premium-copy">
+      <span class="hero-label" data-hero-label>{hero.label}</span>
+      <h1 data-hero-title>{hero.title}<strong>{hero.accent}</strong></h1>
+      <p data-hero-copy>{hero.description}</p>
+      <div class="button-row"><button class="btn btn-green" type="button" data-open-quote data-hero-cta>{t.hero.quote}</button><a class="btn btn-outline" href={localizePath('/products/',locale)} data-hero-cta>{t.hero.products}</a>{whatsapp&&<a class="btn btn-whatsapp" href={whatsapp} target="_blank" rel="noopener noreferrer" data-hero-cta>{t.hero.whatsapp}</a>}</div>
+      <div class="hero-note"><ShieldCheck size={19}/><span>{hero.note}</span></div>
+    </div>
+    <div class="product-stage" data-hero-main>
+      <FruitOrbitCarousel locale={locale}/>
+      <div class="stage-card card-one" data-orbit-item><Sprout/><span><b>{hero.cardOne}</b>{hero.cardOneText}</span></div>
+      <div class="stage-card card-two" data-orbit-item><PackageCheck/><span><b>{hero.cardTwo}</b>{hero.cardTwoText}</span></div>
+    </div>
+  </div>
+</section>
+<style>
+  .premium-hero{position:relative;isolation:isolate;padding:clamp(3.5rem,6vw,5.5rem) 0 5rem;overflow:hidden;background:linear-gradient(135deg,#fbfcf8 0%,#f2f7ff 58%,#f2f8ef 100%)}.hero-mesh{position:absolute;z-index:-1;inset:0;opacity:.28;background-image:radial-gradient(rgba(7,38,108,.15) 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(to right,#000,transparent 75%)}.premium-hero::before{content:'';position:absolute;z-index:-1;right:-9rem;top:-13rem;width:46rem;height:46rem;border-radius:50%;background:radial-gradient(circle,rgba(87,201,0,.2),rgba(7,38,108,.035) 45%,transparent 70%)}.premium-hero-grid{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);gap:clamp(2rem,4vw,4.5rem);align-items:center;max-width:1440px}.hero-label{display:inline-flex;border:1px solid #cbd8e4;border-radius:999px;padding:.48rem .85rem;color:#07266c;background:rgba(255,255,255,.86);font-size:.78rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}.premium-copy h1{max-width:680px;margin:1.15rem 0 1.2rem;color:#061b4f;font:800 clamp(3rem,4.15vw,3.75rem)/1.1 Manrope,sans-serif;letter-spacing:-.045em}.premium-copy h1 strong{display:block;margin-top:.18em;color:#238a12;font-size:.7em;line-height:1.18}.premium-copy>p{max-width:620px;margin-bottom:1.55rem;color:#53667c;font-size:clamp(1rem,1.25vw,1.18rem);line-height:1.75}.btn-whatsapp{color:#fff;background:#128c4d}.hero-note{display:flex;align-items:center;gap:.55rem;margin-top:1.45rem;color:#405a72;font-size:.9rem}.hero-note svg{color:#238a12}.product-stage{position:relative;min-width:0;padding:1rem}.stage-card{position:absolute;z-index:9;display:flex;align-items:center;gap:.7rem;max-width:235px;padding:.8rem .95rem;border:1px solid rgba(255,255,255,.92);border-radius:.8rem;background:rgba(255,255,255,.96);box-shadow:0 15px 40px rgba(6,27,79,.14);backdrop-filter:blur(8px);animation:stage-float 6s ease-in-out infinite}.stage-card svg{flex:none;color:#238a12}.stage-card span{color:#64748b;font-size:.75rem;line-height:1.35}.stage-card b{display:block;color:#0e2947;font-size:.88rem}.card-one{top:6%;right:0}.card-two{bottom:8%;left:-1%;animation-delay:-3s}@keyframes stage-float{50%{transform:translateY(-8px)}}@media(max-width:1050px){.premium-hero-grid{grid-template-columns:1fr}.premium-copy{max-width:760px}.product-stage{width:min(100%,720px);margin-inline:auto}.card-two{left:1%}}@media(max-width:620px){.premium-hero{padding:3rem 0 4.5rem}.premium-copy h1{font-size:clamp(2rem,9vw,2.45rem)}.premium-copy h1 strong{font-size:.72em}.product-stage{margin-top:1.25rem;padding:.2rem}.stage-card{position:relative;inset:auto!important;display:inline-flex;max-width:48%;margin-top:3rem;vertical-align:top}.card-two{float:right}.hero-note{font-size:.82rem}}@media(prefers-reduced-motion:reduce){.stage-card{animation:none}}
+</style>
+<style>
+  .product-stage :global(.fruit-carousel){z-index:1}
+  .stage-card{z-index:30}
+</style>

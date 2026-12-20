@@ -1,0 +1,63 @@
+---
+import Header from '@/components/layout/PremiumHeader.astro';
+import Footer from '@/components/layout/PremiumFooter.astro';
+import QuoteModal from '@/components/forms/QuoteModal.astro';
+import FloatingWhatsApp from '@/components/common/FloatingWhatsApp.astro';
+import PagePreloader from '@/components/common/PagePreloader.astro';
+import { company } from '@/data/company';
+import { buildSeo, type SeoInput } from '@/utils/seo';
+import { localeMeta, locales, type Locale } from '@/i18n/config';
+import { localizePath } from '@/i18n/utils';
+import '@/styles/global.css';
+
+interface Props extends SeoInput { structuredData?: Record<string, unknown> | Record<string, unknown>[]; locale?:Locale }
+const { structuredData, locale='en', ...input } = Astro.props;
+const seo = buildSeo(input);
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID;
+const verification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const defaultSchema = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: company.name,
+  url: company.siteUrl, slogan: company.tagline, description: company.description,
+};
+const schemas = [defaultSchema, ...(Array.isArray(structuredData) ? structuredData : structuredData ? [structuredData] : [])];
+---
+<!doctype html>
+<html lang={locale} dir={localeMeta[locale].dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{seo.fullTitle}</title>
+    <meta name="description" content={seo.description} />
+    <meta name="robots" content={seo.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <link rel="canonical" href={seo.canonical} />
+    {locales.map(code=><link rel="alternate" hreflang={code} href={new URL(localizePath(input.pathname,code),company.siteUrl)} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(localizePath(input.pathname,'en'),company.siteUrl)} />
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href={locale==='hi'?'https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap':locale==='ar'?'https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap':locale==='ja'?'https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap':'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap'} rel="stylesheet" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={seo.fullTitle} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:url" content={seo.canonical} />
+    {seo.image && <meta property="og:image" content={new URL(seo.image, company.siteUrl)} />}
+    <meta name="twitter:card" content={seo.image ? 'summary_large_image' : 'summary'} />
+    {verification && <meta name="google-site-verification" content={verification} />}
+    {schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+    {gaId && <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>}
+    {gaId && <script is:inline define:vars={{ gaId }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',gaId);</script>}
+  </head>
+  <body>
+    <PagePreloader/>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <Header locale={locale}/>
+    <main id="main-content"><slot /></main>
+    <Footer locale={locale}/>
+    <QuoteModal locale={locale}/>
+    <FloatingWhatsApp locale={locale}/>
+    <script>import '@/scripts/animations';</script>
+    <style>.skip-link{position:fixed;left:1rem;top:-5rem;z-index:9999;padding:.7rem 1rem;color:#fff;background:#061b4f;border-radius:.5rem}.skip-link:focus{top:1rem}</style>
+  </body>
+</html>

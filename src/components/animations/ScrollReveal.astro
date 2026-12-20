@@ -1,0 +1,5 @@
+---
+interface Props { class?: string; stagger?: boolean; distance?: number; duration?: number }
+const { class:className='',stagger=false,distance=24,duration=.72 }=Astro.props;
+---
+<div class={className} data-reveal={!stagger||undefined} data-stagger={stagger||undefined} data-reveal-distance={distance} data-reveal-duration={duration}><slot/></div>

@@ -1,0 +1,15 @@
+---
+import { CheckCircle2 } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import ExportProcessTimeline from '@/components/home/ExportProcessTimeline.astro';
+import GlobalShippingRoutes from '@/components/home/GlobalShippingRoutes.astro';
+---
+<BaseLayout title="Export Process" description="Understand Mahakal Global Exim's six-step buyer enquiry, sourcing, quality, packaging, documentation, and shipment coordination process." pathname="/export-process/">
+  <PageHero eyebrow="Export process" title="A clear process for complex trade requirements." description="Six practical stages keep product, quality, packaging, documentation, and shipment expectations aligned." current="Export Process"/>
+  <ExportProcessTimeline />
+  <GlobalShippingRoutes />
+  <section class="section terms"><div class="container grid-2"><div><span class="eyebrow">Before a quotation</span><h2 class="heading">The clearer the requirement, the stronger the assessment.</h2><p class="lead">Product name, quality parameters, quantity, destination, packaging, and preferred shipping terms give the team the right starting point.</p></div><div class="requirements">{['Product and intended use','Target specification or grade','Required quantity and frequency','Destination country or port','Packaging and labeling needs','Preferred commercial terms'].map(x=><span><CheckCircle2 size={18}/>{x}</span>)}</div></div></section>
+  <section class="section"><div class="container final-cta"><div><span class="eyebrow">Start the process</span><h2>Share your sourcing requirement.</h2><p>We’ll use your details to assess product and trade feasibility.</p></div><button class="btn btn-green" data-open-quote>Request a Quote</button></div></section>
+</BaseLayout>
+<style>.process-list{display:grid;gap:1rem}.process-list article{display:grid;grid-template-columns:65px 55px 1fr 30px;gap:1.25rem;align-items:center;padding:1.35rem;border:1px solid #dce4ec;border-radius:1rem;background:#fff}.number{color:#dfe6ee;font:800 2rem Manrope,sans-serif}.process-list h2{margin:0;color:#061b4f;font:750 1.25rem Manrope,sans-serif}.process-list p{margin:.3rem 0 0;color:#64748b}.check{color:#57c900}.terms{background:#f7f9f5}.requirements{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}.requirements span{display:flex;align-items:center;gap:.55rem;padding:.85rem;border:1px solid #dce4ec;border-radius:.6rem;background:#fff;font-weight:650}.requirements svg{color:#238a12}.final-cta{display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:2.5rem;border-radius:1rem;color:#d9e6f7;background:#061b4f}.final-cta h2{margin:.5rem 0;color:#fff;font:800 2.3rem Manrope,sans-serif}.final-cta p{margin:0}@media(max-width:650px){.process-list article{grid-template-columns:45px 1fr}.process-list .icon-box,.process-list .check{display:none}.requirements{grid-template-columns:1fr}.final-cta{display:block}.final-cta .btn{margin-top:1rem}}</style>

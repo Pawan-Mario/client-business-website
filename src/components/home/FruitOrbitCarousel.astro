@@ -1,0 +1,83 @@
+---
+import { Image } from 'astro:assets';
+import { Leaf, Pause, Play } from '@lucide/astro';
+import { fruitProducts, localizeFruit } from '@/data/fruits';
+import type { Locale } from '@/i18n/config';
+interface Props { locale?:Locale }
+const { locale='en' }=Astro.props;
+const products=fruitProducts.map((product)=>({product,...localizeFruit(product,locale)}));
+const first=products[0]!;
+---
+<div class="fruit-carousel" data-fruit-carousel aria-roledescription="carousel" aria-label="Fresh fruit product showcase">
+  <div class="orbit-ring orbit-outer" aria-hidden="true"></div>
+  <div class="orbit-ring orbit-inner" aria-hidden="true"></div>
+  <div class="orbit-items" data-orbit-items>
+    {products.map(({product,name,category},index)=><button class:list={['fruit-thumb',{active:index===0}]} style={`--index:${index};--count:${products.length}`} type="button" data-fruit-thumb data-index={index} aria-label={`${name}, ${category}`} aria-current={index===0?'true':undefined}>
+      <span><Image src={product.image} alt="" widths={[100,180]} sizes="90px" loading={index===0?'eager':'lazy'}/></span>
+    </button>)}
+  </div>
+  <div class="fruit-center" data-fruit-center>
+    <div class="center-images">
+      {products.map(({product,name},index)=><Image class:list={['center-image',{active:index===0}]} src={product.image} alt={product.alt} widths={[360,520,700]} sizes="(max-width:700px) 62vw, 330px" loading={index===0?'eager':'lazy'} fetchpriority={index===0?'high':'auto'} data-center-image data-index={index} data-name={name}/>) }
+    </div>
+    <div class="fruit-label" data-fruit-label aria-live="polite">
+      <span class="label-icon"><Leaf size={18}/></span><span><strong data-fruit-name>{first.name}</strong><small data-fruit-category>{first.category}</small></span>
+    </div>
+  </div>
+  <button class="carousel-toggle" type="button" data-carousel-toggle aria-label="Pause fruit carousel" aria-pressed="false"><Pause class="pause-icon" size={17}/><Play class="play-icon" size={17}/><span>Pause</span></button>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  document.querySelectorAll<HTMLElement>('[data-fruit-carousel]').forEach((carousel)=>{
+    const thumbs=[...carousel.querySelectorAll<HTMLButtonElement>('[data-fruit-thumb]')];
+    const images=[...carousel.querySelectorAll<HTMLImageElement>('[data-center-image]')];
+    const name=carousel.querySelector<HTMLElement>('[data-fruit-name]');
+    const category=carousel.querySelector<HTMLElement>('[data-fruit-category]');
+    const label=carousel.querySelector<HTMLElement>('[data-fruit-label]');
+    const toggle=carousel.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
+    const center=carousel.querySelector<HTMLElement>('[data-fruit-center]');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active=0, timer=0, userPaused=false, hoverPaused=false, focusPaused=false, visible=true;
+    const paused=()=>reduced||userPaused||hoverPaused||focusPaused||!visible||document.hidden;
+    function schedule(){ window.clearTimeout(timer); if(!paused()) timer=window.setTimeout(()=>select((active+1)%thumbs.length),3800); }
+    function update(index:number){
+      const currentThumb=thumbs[index], currentImage=images[index];
+      if(!currentThumb||!currentImage) return;
+      active=index;
+      images.forEach((image,i)=>{image.classList.toggle('active',i===index); image.setAttribute('aria-hidden',String(i!==index));});
+      thumbs.forEach((thumb,i)=>{thumb.classList.toggle('active',i===index); if(i===index) thumb.setAttribute('aria-current','true'); else thumb.removeAttribute('aria-current');});
+      if(name) name.textContent=currentThumb.dataset.name||currentImage.dataset.name||'';
+      if(category) category.textContent=currentThumb.dataset.category||'';
+    }
+    function select(index:number, source?:HTMLButtonElement){
+      if(index===active){schedule();return}
+      const target=source||thumbs[index], targetImage=images[index];
+      if(!target||!targetImage) return;
+      const productName=target.getAttribute('aria-label')?.split(',')[0]||targetImage.dataset.name||'';
+      const productCategory=target.getAttribute('aria-label')?.split(',').slice(1).join(',').trim()||'';
+      target.dataset.name=productName; target.dataset.category=productCategory;
+      if(reduced){update(index);schedule();return}
+      const start=target.getBoundingClientRect(), end=center?.getBoundingClientRect();
+      const proxy=target.querySelector('img')?.cloneNode(true) as HTMLImageElement|undefined;
+      if(proxy&&end){proxy.className='fruit-flight';document.body.append(proxy);gsap.set(proxy,{position:'fixed',zIndex:110,left:start.left,top:start.top,width:start.width,height:start.height,borderRadius:'50%',objectFit:'cover',pointerEvents:'none'});gsap.to(proxy,{left:end.left+end.width*.18,top:end.top+end.height*.18,width:end.width*.64,height:end.height*.64,duration:.64,ease:'power3.inOut',onComplete:()=>proxy.remove()});}
+      gsap.to(label,{opacity:0,y:8,duration:.2,onComplete:()=>{update(index);gsap.to(label,{opacity:1,y:0,duration:.32})}});
+      gsap.fromTo(targetImage,{opacity:0,scale:.9},{opacity:1,scale:1,duration:.65,ease:'power3.out'});
+      schedule();
+    }
+    thumbs.forEach((thumb,index)=>thumb.addEventListener('click',()=>select(index,thumb)));
+    carousel.addEventListener('mouseenter',()=>{hoverPaused=true;schedule()});
+    carousel.addEventListener('mouseleave',()=>{hoverPaused=false;schedule()});
+    carousel.addEventListener('focusin',()=>{focusPaused=true;schedule()});
+    carousel.addEventListener('focusout',()=>{window.setTimeout(()=>{focusPaused=carousel.contains(document.activeElement);schedule()},0)});
+    carousel.addEventListener('keydown',(event)=>{if(event.key==='ArrowRight'||event.key==='ArrowDown'){event.preventDefault();select((active+1)%thumbs.length);thumbs[(active+1)%thumbs.length]?.focus()}if(event.key==='ArrowLeft'||event.key==='ArrowUp'){event.preventDefault();select((active-1+thumbs.length)%thumbs.length);thumbs[(active-1+thumbs.length)%thumbs.length]?.focus()}});
+    toggle?.addEventListener('click',()=>{userPaused=!userPaused;toggle.classList.toggle('paused',userPaused);toggle.setAttribute('aria-pressed',String(userPaused));toggle.setAttribute('aria-label',userPaused?'Play fruit carousel':'Pause fruit carousel');toggle.querySelector('span')!.textContent=userPaused?'Play':'Pause';schedule()});
+    new IntersectionObserver(([entry])=>{if(!entry)return;visible=entry.isIntersecting;carousel.classList.toggle('offscreen',!visible);schedule()},{threshold:.15}).observe(carousel);
+    document.addEventListener('visibilitychange',schedule);
+    schedule();
+  });
+</script>
+
+<style>
+  .fruit-carousel{position:relative;width:min(100%,610px);aspect-ratio:1;margin-inline:auto;isolation:isolate}.orbit-ring{position:absolute;border-radius:50%;pointer-events:none}.orbit-outer{inset:5%;border:1px dashed rgba(7,38,108,.24)}.orbit-inner{inset:18%;border:1px solid rgba(87,201,0,.35)}.orbit-items{position:absolute;inset:0;animation:orbit-spin 44s linear infinite}.fruit-thumb{--angle:calc(360deg/var(--count)*var(--index));position:absolute;z-index:4;top:50%;left:50%;width:clamp(64px,7vw,88px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:transparent;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(clamp(210px,20vw,274px)*-1))}.fruit-thumb span{display:block;width:100%;height:100%;overflow:hidden;border:5px solid #fff;border-radius:50%;background:#fff;box-shadow:0 12px 28px rgba(6,27,79,.2);animation:orbit-counter 44s linear infinite;transition:border-color .25s,transform .25s}.fruit-thumb img{width:100%;height:100%;object-fit:cover}.fruit-thumb:hover span,.fruit-thumb:focus-visible span,.fruit-thumb.active span{border-color:#57c900;transform:scale(1.1)}.fruit-thumb:focus-visible{outline:3px solid #07266c;outline-offset:4px}.fruit-center{position:absolute;z-index:2;inset:21%;border:9px solid rgba(255,255,255,.96);border-radius:50%;background:#e8efe4;box-shadow:0 30px 80px rgba(6,27,79,.2)}.center-images{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.center-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(.94);transition:opacity .55s,transform .65s}.center-image.active{opacity:1;transform:scale(1)}.fruit-label{position:absolute;z-index:5;right:5%;bottom:-9%;left:5%;display:flex;align-items:center;justify-content:center;gap:.7rem;min-height:72px;padding:.8rem 1.1rem;border:1px solid rgba(255,255,255,.22);border-radius:1rem;color:#fff;background:#062b56;box-shadow:0 16px 35px rgba(6,27,79,.24);text-align:left}.label-icon{display:grid;width:2.3rem;height:2.3rem;place-items:center;border-radius:50%;color:#153b09;background:#7ee64a}.fruit-label strong,.fruit-label small{display:block}.fruit-label strong{font:750 1.02rem Manrope,sans-serif}.fruit-label small{margin-top:.12rem;color:#bceca9;font-size:.78rem}.carousel-toggle{position:absolute;z-index:7;right:8%;bottom:2%;display:flex;align-items:center;gap:.35rem;border:1px solid #cfdae6;border-radius:999px;padding:.45rem .7rem;color:#17324d;background:#fff;box-shadow:0 8px 18px rgba(6,27,79,.1);font-size:.76rem;font-weight:700}.play-icon,.carousel-toggle.paused .pause-icon{display:none}.carousel-toggle.paused .play-icon{display:block}.fruit-carousel:hover .orbit-items,.fruit-carousel:focus-within .orbit-items,.fruit-carousel.offscreen .orbit-items,.fruit-carousel:has(.carousel-toggle.paused) .orbit-items{animation-play-state:paused}@keyframes orbit-spin{to{transform:rotate(360deg)}}@keyframes orbit-counter{to{transform:rotate(-360deg)}}@media(max-width:700px){.fruit-carousel{width:min(100%,430px)}.fruit-thumb{width:62px;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-190px)}.fruit-thumb span{border-width:4px}.fruit-center{inset:22%}.fruit-label{right:0;bottom:-12%;left:0;min-height:62px}.carousel-toggle{right:2%;bottom:-2%}}@media(max-width:430px){.fruit-carousel{width:340px;max-width:100%}.fruit-thumb{width:52px;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-148px)}.fruit-center{inset:23%;border-width:6px}.fruit-label{right:-10%;bottom:-17%;left:-10%;padding:.65rem}.carousel-toggle{right:-1%;bottom:-7%}}@media(prefers-reduced-motion:reduce){.orbit-items,.fruit-thumb span{animation:none}.center-image{transition:none}}
+</style>

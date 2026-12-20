@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AnimatedHero from '@/components/home/FreshFruitHero.astro';
+import ExportProcessTimeline from '@/components/home/ExportProcessTimeline.astro';
+import GlobalShippingRoutes from '@/components/home/GlobalShippingRoutes.astro';
+import EnquiryForm from '@/components/forms/EnquiryForm.astro';
+import GoogleMap from '@/components/common/GoogleMap.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { categories as sourceCategories } from '@/data/categories';
+import { locales, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+import qualityImage from '@/assets/export-packaging-quality.png';
+import { fruitProducts, localizeFruit } from '@/data/fruits';
+import { fruitHeroCopy } from '@/i18n/fruit-copy';
+const products=fruitProducts.map((data)=>({data,id:data.id}));
+export async function getStaticPaths() {
+  const translatedLocales = locales.filter((locale) => locale !== 'en');
+  const fixedPages = ['', 'about', 'products', 'export-process', 'packaging', 'certifications', 'contact', 'privacy-policy', 'terms'];
+  const routeProducts = fruitProducts.map((data)=>({data,id:data.id}));
+  const base = translatedLocales.flatMap((lang) => fixedPages.map((path) => ({ params: { lang, path: path || undefined } })));
+  const productPages = translatedLocales.flatMap((lang) => routeProducts.map((product) => ({ params: { lang, path: `products/${product.data.slug}` } })));
+  const categoryPages = translatedLocales.flatMap((lang) => sourceCategories.map((category) => ({ params: { lang, path: `products/category/${category.slug}` } })));
+  return [...base, ...productPages, ...categoryPages];
+}
+const locale = Astro.params.lang as Locale;
+const categories=sourceCategories.map((category)=>({...category,title:category.localizedTitle[locale]}));
+const path = Astro.params.path ?? '';
+const t = getDictionary(locale);
+const pathname = `/${locale}/${path}${path ? '/' : ''}`;
+const pageKey = path.split('/')[0];
+const matchedProduct = products.find((product) => path === `products/${product.data.slug}`);
+const currentProduct = matchedProduct ? { ...matchedProduct, data:{...matchedProduct.data,name:localizeFruit(matchedProduct.data,locale).name} } : undefined;
+const currentCategory = categories.find((category) => path === `products/category/${category.slug}`);
+const pageMeta = { about:[t.nav.about,t.pages.aboutTitle,t.pages.aboutText], products:[t.nav.products,t.pages.productsTitle,t.pages.productsText], 'export-process':[t.nav.process,t.pages.processTitle,t.pages.processText], packaging:['Packaging',t.pages.packagingTitle,t.pages.packagingText], certifications:[t.nav.certifications,t.pages.certTitle,t.pages.certText], contact:[t.nav.contact,t.pages.contactTitle,t.pages.contactText], 'privacy-policy':[t.pages.privacyTitle,t.pages.privacyTitle,t.pages.draftNotice], terms:[t.pages.termsTitle,t.pages.termsTitle,t.pages.draftNotice] } as const;
+const meta = pageMeta[pageKey as keyof typeof pageMeta];
+const isCatalog = pageKey === 'products';
+const title = currentProduct ? localizeFruit(currentProduct.data,locale).name : currentCategory?.title ?? meta?.[0] ?? fruitHeroCopy[locale].title;
+const description = currentProduct ? t.pages.productsText : currentCategory ? t.pages.productsText : meta?.[2] ?? fruitHeroCopy[locale].description;
+const shownProducts = currentCategory ? products.filter((product) => product.data.category === currentCategory.slug) : products;
+---
+<BaseLayout title={title} description={description} pathname={pathname} locale={locale} noindex={isCatalog}>
+{path === '' ? <><AnimatedHero locale={locale}/><section class="locale-trust"><div class="container trust-row"><span>{t.home.trust1}</span><span>{t.home.trust2}</span><span>{t.home.trust3}</span><span>{t.home.trust4}</span></div></section><section class="section"><div class="container"><div class="section-head"><div><span class="eyebrow">{t.home.catalogLabel}</span><h2 class="heading">{t.home.catalogTitle}</h2></div><p class="lead">{t.home.catalogText}</p></div><div class="locale-categories">{categories.map((category)=><a href={`/${locale}/products/category/${category.slug}/`}><Image src={category.image} alt={category.alt}/><span><small>{t.common.draft}</small><strong>{category.title}</strong><b>{t.common.viewProducts}</b></span></a>)}</div></div></section><ExportProcessTimeline locale={locale}/><GlobalShippingRoutes locale={locale}/><section class="section locale-cta"><div class="container"><span class="eyebrow">{t.footer.start}</span><h2 class="heading">{t.footer.title}</h2><p class="lead">{t.footer.text}</p><button class="btn btn-primary" data-open-quote>{t.nav.quote}</button></div></section></> : currentProduct ? <><section class="localized-hero"><div class="container"><span class="eyebrow">{t.nav.products}</span><h1>{currentProduct.data.name}</h1><p>{t.pages.productsText}</p></div></section><section class="section"><div class="container product-local"><Image src={currentProduct.data.image} alt={currentProduct.data.imageAlt}/><div><span class="notice">{t.pages.draftNotice}</span><h2>{currentProduct.data.name}</h2><p class="lead">{currentProduct.data.shortDescription}</p><button class="btn btn-primary" data-open-quote data-product={currentProduct.data.name}>{t.nav.quote}</button></div></div></section></> : <><section class="localized-hero"><div class="container"><span class="eyebrow">{meta?.[0]??t.nav.products}</span><h1>{currentCategory?.title??meta?.[1]}</h1><p>{currentCategory?.description??meta?.[2]}</p></div></section>{pageKey==='about'&&<section class="section"><div class="container product-local"><Image src={qualityImage} alt={t.pages.aboutTitle}/><div><h2>{t.home.aboutTitle}</h2><p class="lead">{t.home.aboutText}</p><p>{t.pages.draftNotice}</p><a class="btn btn-primary" href={`/${locale}/contact/`}>{t.common.contactUs}</a></div></div></section>}{path==='export-process'&&<><ExportProcessTimeline locale={locale}/><GlobalShippingRoutes locale={locale}/></>}{pageKey==='products'&&<section class="section"><div class="container"><div class="notice">{t.pages.draftNotice}</div><div class="grid-3 product-grid">{shownProducts.map((product)=><ProductCard product={product} basePath={`/${locale}/products`}/>)}</div></div></section>}{path==='packaging'&&<section class="section"><div class="container option-grid">{['Bulk packaging','Retail packaging','Private label packaging','Customized packaging'].map((item)=><article class="card"><h2>{item}</h2><p>{t.pages.packagingText}</p></article>)}</div></section>}{path==='certifications'&&<section class="section"><div class="container"><div class="notice">{t.pages.certText}</div></div></section>}{path==='contact'&&<><section class="section"><div class="container form-shell"><EnquiryForm id={`contact-${locale}`} locale={locale}/></div></section><GoogleMap locale={locale}/></>}{(path==='privacy-policy'||path==='terms')&&<section class="section"><div class="container prose"><p>{t.pages.draftNotice}</p><p>{description}</p></div></section>}</>}
+</BaseLayout>
+<style>.localized-hero{padding:clamp(4rem,8vw,7rem) 0;color:#fff;background:linear-gradient(135deg,#061b4f,#073c78)}.localized-hero h1{max-width:850px;margin:.8rem 0;color:#fff;font:800 clamp(2.5rem,6vw,5rem)/1 Manrope,sans-serif;letter-spacing:-.05em}.localized-hero p{max-width:720px;color:#d8e4f2;font-size:1.1rem}.locale-trust{border-block:1px solid #dce5ed;background:#fff}.trust-row{display:grid;grid-template-columns:repeat(4,1fr)}.trust-row span{padding:1.2rem;border-inline-end:1px solid #e2e8ef;color:#17324e;font-weight:750;text-align:center}.locale-categories{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}.locale-categories a{position:relative;min-height:330px;overflow:hidden;color:#fff;background:#061b4f}.locale-categories img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.locale-categories a:hover img{transform:scale(1.04)}.locale-categories span{position:absolute;inset:auto 0 0;padding:1.4rem;background:linear-gradient(transparent,rgba(3,20,47,.95))}.locale-categories strong,.locale-categories b{display:block}.locale-categories b{margin-top:.7rem;color:#82e856;font-size:.84rem}.locale-cta{text-align:center;background:#f3f7f1}.locale-cta .lead{margin-inline:auto}.product-local{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}.product-local img{width:100%;max-height:560px;object-fit:cover}.option-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.option-grid article{padding:2rem}.form-shell{max-width:920px}.product-grid{margin-top:2rem}.prose{max-width:800px}.notice{display:block}@media(max-width:800px){.trust-row,.locale-categories,.product-local,.option-grid{grid-template-columns:1fr}.trust-row span{border-inline-end:0;border-bottom:1px solid #e2e8ef}}</style>

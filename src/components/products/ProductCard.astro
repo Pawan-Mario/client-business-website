@@ -1,0 +1,12 @@
+---
+import { Image } from 'astro:assets';
+import type { FruitProduct } from '@/data/fruits';
+import { localizeFruit } from '@/data/fruits';
+import type { Locale } from '@/i18n/config';
+interface Props { product: FruitProduct | { data:FruitProduct }; basePath?: string; locale?:Locale }
+const { product, basePath='/products', locale }=Astro.props; const data='data' in product?product.data:product;
+const effectiveLocale=(locale??Astro.currentLocale??'en') as Locale;
+const href=`${basePath}/${data.slug}/`; const localized=localizeFruit(data,effectiveLocale);
+---
+<article class="product-card card"><a class="product-image" href={href}><Image src={data.image} alt={data.alt} widths={[360,520,720]} sizes="(max-width: 650px) 100vw, (max-width: 1000px) 50vw, 33vw" loading="lazy" /></a><div class="product-body"><div class="product-meta"><span>{localized.category}</span>{data.draft&&<span class="draft-badge">Draft</span>}</div><h3><a href={href}>{localized.name}</a></h3><p>{data.shortDescription}</p><div class="product-actions"><a class="btn btn-outline" href={href}>View Details</a><button class="btn btn-primary" type="button" data-open-quote data-product={localized.name}>Request Quote</button></div></div></article>
+<style>.product-card{display:flex;min-height:100%;flex-direction:column;overflow:hidden}.product-image{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#edf1f5}.product-image::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 55%,rgba(87,201,0,.12));opacity:0;transition:opacity .35s}.product-image img{width:100%;height:100%;object-fit:cover;transition:transform .55s cubic-bezier(.22,1,.36,1)}.product-card:hover .product-image img{transform:scale(1.065)}.product-card:hover .product-image::after{opacity:1}.product-body{display:flex;flex:1;flex-direction:column;padding:1.25rem}.product-meta{display:flex;align-items:center;justify-content:space-between;gap:.5rem;color:#238a12;font-size:.73rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.product-card h3{margin:.55rem 0;color:#061b4f;font:750 1.32rem/1.2 Manrope,sans-serif}.product-card p{min-height:3.3em;margin:.4rem 0 1.2rem;color:#64748b}.product-actions{display:flex;gap:.55rem;margin-top:auto}.product-actions .btn{flex:1;padding:.65rem .55rem;font-size:.82rem}@media(max-width:400px){.product-actions{display:block}.product-actions .btn{width:100%;margin-top:.5rem}}</style>

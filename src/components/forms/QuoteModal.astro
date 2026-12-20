@@ -1,0 +1,22 @@
+---
+import { X } from '@lucide/astro';
+import EnquiryForm from './EnquiryForm.astro';
+import { getDictionary } from '@/i18n/utils';
+import type { Locale } from '@/i18n/config';
+interface Props{locale?:Locale} const {locale='en'}=Astro.props;const t=getDictionary(locale);
+---
+<dialog class="quote-modal" data-quote-modal aria-labelledby="quote-title">
+  <div class="modal-head"><div><span>{t.nav.quote}</span><h2 id="quote-title">{t.form.title}</h2><p>{t.form.required}</p></div><button type="button" aria-label="Close quote form" data-close-quote><X/></button></div>
+  <div class="modal-body"><EnquiryForm id="quote-modal-form" compact locale={locale}/></div>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-quote-modal]');
+  let trigger: HTMLElement | null = null;
+  function openQuote(event:Event) { trigger = event.currentTarget as HTMLElement; const product = trigger.dataset.product; const select = dialog?.querySelector<HTMLSelectElement>('[name="product"]'); if(select && product){const option=[...select.options].find(item=>item.value===product||item.textContent?.trim()===product);if(option){select.value=option.value;select.dispatchEvent(new Event('change',{bubbles:true}))}} dialog?.showModal(); document.body.classList.add('modal-open'); }
+  function closeQuote(){ dialog?.close(); document.body.classList.remove('modal-open'); trigger?.focus(); }
+  document.querySelectorAll<HTMLElement>('[data-open-quote]').forEach(button => button.addEventListener('click',openQuote));
+  dialog?.querySelector('[data-close-quote]')?.addEventListener('click',closeQuote);
+  dialog?.addEventListener('click',event => { if(event.target===dialog) closeQuote(); });
+  dialog?.addEventListener('close',()=>document.body.classList.remove('modal-open'));
+</script>
+<style>.quote-modal{width:min(850px,calc(100% - 2rem));max-height:90vh;margin:auto;padding:0;overflow:hidden;border:0;border-radius:1rem;background:#fff;box-shadow:0 25px 90px rgba(0,0,0,.28)}.quote-modal::backdrop{background:rgba(3,20,45,.68);backdrop-filter:blur(4px)}.modal-head{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;gap:1rem;padding:1.25rem 1.5rem;border-bottom:1px solid #e5eaf0;background:#fff}.modal-head span{color:#238a12;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em}.modal-head h2{margin:.2rem 0;color:#061b4f;font:800 1.7rem/1.2 Manrope,sans-serif}.modal-head p{margin:0;color:#64748b}.modal-head button{display:grid;width:2.8rem;height:2.8rem;flex:none;place-items:center;border:0;border-radius:.6rem;color:#07266c;background:#edf3ff;cursor:pointer}.modal-body{max-height:calc(90vh - 115px);overflow:auto}@media(max-width:620px){.quote-modal{width:100%;max-width:none;height:100dvh;max-height:none;border-radius:0}.modal-body{max-height:calc(100dvh - 125px)}.modal-head{padding:1rem}.modal-head p{display:none}}</style>

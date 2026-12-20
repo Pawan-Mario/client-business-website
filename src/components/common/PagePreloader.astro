@@ -1,0 +1,81 @@
+<div class="page-preloader" data-page-preloader role="status" aria-label="Loading website">
+  <img
+    src="/images/Loading_Animation.gif"
+    alt=""
+    width="539"
+    height="178"
+    decoding="async"
+    data-preloader-image
+  />
+</div>
+
+<noscript><style>.page-preloader{display:none!important}</style></noscript>
+
+<script is:inline>
+  (() => {
+    const overlay = document.querySelector('[data-page-preloader]');
+    if (!(overlay instanceof HTMLElement)) return;
+
+    const storageKey = 'mge-preloader-shown';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let hidden = false;
+    let fallbackTimer = 0;
+
+    const remove = () => {
+      if (hidden) return;
+      hidden = true;
+      window.clearTimeout(fallbackTimer);
+      document.documentElement.classList.remove('preloader-active');
+      overlay.classList.add('is-hiding');
+      overlay.setAttribute('aria-hidden', 'true');
+      const delay = reducedMotion ? 0 : 420;
+      window.setTimeout(() => overlay.remove(), delay);
+    };
+
+    try {
+      if (sessionStorage.getItem(storageKey) === '1') {
+        overlay.remove();
+        return;
+      }
+      sessionStorage.setItem(storageKey, '1');
+    } catch {
+      // Continue with the fail-safe timer when session storage is unavailable.
+    }
+
+    if (reducedMotion || document.readyState === 'complete') {
+      remove();
+      return;
+    }
+
+    document.documentElement.classList.add('preloader-active');
+    fallbackTimer = window.setTimeout(remove, 2000);
+
+    const waitForEssentialContent = async () => {
+      const essentialImages = [...document.querySelectorAll('img[fetchpriority="high"], .brand img')];
+      const imageReadiness = essentialImages.map((image) => {
+        if (!(image instanceof HTMLImageElement) || image.complete) return Promise.resolve();
+        return image.decode?.().catch(() => undefined) ?? Promise.resolve();
+      });
+      const fontReadiness = document.fonts?.ready?.catch(() => undefined) ?? Promise.resolve();
+      await Promise.all([fontReadiness, ...imageReadiness]);
+      remove();
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', waitForEssentialContent, { once: true });
+    } else {
+      waitForEssentialContent();
+    }
+
+    overlay.querySelector('[data-preloader-image]')?.addEventListener('error', remove, { once: true });
+    window.addEventListener('pageshow', (event) => { if (event.persisted) remove(); }, { once: true });
+  })();
+</script>
+
+<style>
+  .page-preloader{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:1.5rem;background:#fff;opacity:1;visibility:visible;transition:opacity .42s ease,visibility .42s ease}
+  .page-preloader img{display:block;width:min(78vw,539px);height:auto;object-fit:contain}
+  .page-preloader.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
+  :global(html.preloader-active){overflow:hidden}
+  @media(prefers-reduced-motion:reduce){.page-preloader{transition:none}}
+</style>

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/common/PageHero.astro';
+import ProductCard from '@/components/products/ProductCard.astro';
+import { categories } from '@/data/categories';
+import { fruitProducts as products } from '@/data/fruits';
+---
+<BaseLayout title="Indian Fresh Fruit Export Catalog" description="Explore Mahakal Global Exim's draft fresh fruit catalog for B2B sourcing enquiries. Availability and specifications require confirmation." pathname="/products/" noindex>
+  <PageHero eyebrow="Fresh fruit catalog" title="Fresh Indian fruits for global buyer enquiries." description="Products shown use the supplied company fruit photography. Availability, varieties, grades, and commercial details require confirmation." current="Products" />
+  <section class="section"><div class="container"><div class="notice">Confirm varieties, grades, seasonality, packaging, origin, MOQ, and commercial availability before removing noindex protection.</div><nav class="category-tabs" aria-label="Fresh fruit categories"><a class="active" href="/products/">All fresh fruits</a>{categories.map(c=><a href={`/products/category/${c.slug}/`}>{c.title}</a>)}</nav><div class="grid-3">{products.map(p=><ProductCard product={p}/>)}</div></div></section>
+</BaseLayout>
+<style>.category-tabs{display:flex;flex-wrap:wrap;gap:.55rem;margin:2rem 0}.category-tabs a{border:1px solid #d5dee8;border-radius:999px;padding:.55rem .9rem;color:#40566e;font-weight:700;font-size:.84rem}.category-tabs a.active,.category-tabs a:hover{color:#fff;border-color:#07266c;background:#07266c}</style>

@@ -1,0 +1,8 @@
+---
+import { Plus } from '@lucide/astro';
+import { faqs } from '@/data/faq';
+interface Props{ limit?:number }
+const {limit}=Astro.props; const items=limit?faqs.slice(0,limit):faqs;
+---
+<div class="faq-list">{items.map((item,index)=><details open={index===0}><summary>{item.question}<Plus size={19}/></summary><p>{item.answer}</p></details>)}</div>
+<style>.faq-list{display:grid;gap:.75rem}.faq-list details{border:1px solid #dce3ec;border-radius:.75rem;background:#fff}.faq-list summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.1rem;color:#1d344e;font-weight:750;cursor:pointer;list-style:none}.faq-list summary::-webkit-details-marker{display:none}.faq-list summary svg{flex:none;transition:transform .2s}.faq-list details[open] summary svg{transform:rotate(45deg)}.faq-list p{margin:0;padding:0 1.1rem 1.1rem;color:#64748b}</style>

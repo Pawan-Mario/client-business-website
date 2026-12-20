@@ -1,0 +1,120 @@
+---
+import { Send } from '@lucide/astro';
+import { getDictionary } from '@/i18n/utils';
+import type { Locale } from '@/i18n/config';
+import { fruitProducts, localizeFruit } from '@/data/fruits';
+import { OTHER_PRODUCT_VALUE } from '@/data/product-catalog';
+import { formEnhancementCopy } from '@/i18n/form-copy';
+interface Props { id?: string; selectedProduct?: string; compact?: boolean; locale?:Locale }
+const { id = 'enquiry-form', selectedProduct = '', compact = false, locale='en' } = Astro.props; const t=getDictionary(locale);
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT || '/api/quote';
+const enhancementCopy=formEnhancementCopy[locale];
+const formMessages={
+  en:{destinationCountry:'Destination country is required.',fullName:'Full name is required.',email:'Enter a valid email address.',phone:'Phone or WhatsApp number is required.',requirement:'Please provide at least 10 characters.',generic:'This field is required.',review:'Please review the highlighted fields.',unconfigured:'Enquiry submission is not configured yet.',success:'Thank you. Your enquiry has been received.',failure:'We could not submit your enquiry. Please try again.'},
+  hi:{destinationCountry:'गंतव्य देश आवश्यक है।',fullName:'पूरा नाम आवश्यक है।',email:'मान्य ईमेल पता दर्ज करें।',phone:'फ़ोन या व्हाट्सऐप नंबर आवश्यक है।',requirement:'कृपया कम से कम 10 अक्षर लिखें।',generic:'यह फ़ील्ड आवश्यक है।',review:'कृपया चिह्नित फ़ील्ड जाँचें।',unconfigured:'पूछताछ सबमिशन अभी कॉन्फ़िगर नहीं है।',success:'धन्यवाद। आपकी पूछताछ प्राप्त हुई।',failure:'पूछताछ भेजी नहीं जा सकी। कृपया फिर प्रयास करें।'},
+  fr:{destinationCountry:'Le pays de destination est requis.',fullName:'Le nom complet est requis.',email:'Saisissez une adresse e-mail valide.',phone:'Un numéro de téléphone ou WhatsApp est requis.',requirement:'Saisissez au moins 10 caractères.',generic:'Ce champ est requis.',review:'Vérifiez les champs signalés.',unconfigured:'La soumission des demandes n’est pas encore configurée.',success:'Merci. Votre demande a été reçue.',failure:'La demande n’a pas pu être envoyée. Réessayez.'},
+  ar:{destinationCountry:'بلد الوجهة مطلوب.',fullName:'الاسم الكامل مطلوب.',email:'أدخل بريدًا إلكترونيًا صحيحًا.',phone:'رقم الهاتف أو واتساب مطلوب.',requirement:'يرجى إدخال 10 أحرف على الأقل.',generic:'هذا الحقل مطلوب.',review:'يرجى مراجعة الحقول المحددة.',unconfigured:'إرسال الاستفسارات غير مهيأ بعد.',success:'شكرًا لك. تم استلام استفسارك.',failure:'تعذر إرسال الاستفسار. يرجى المحاولة مرة أخرى.'},
+  ja:{destinationCountry:'仕向国は必須です。',fullName:'氏名は必須です。',email:'有効なメールアドレスを入力してください。',phone:'電話番号またはWhatsApp番号は必須です。',requirement:'10文字以上で入力してください。',generic:'この項目は必須です。',review:'入力内容をご確認ください。',unconfigured:'お問い合わせ送信はまだ設定されていません。',success:'ありがとうございます。お問い合わせを受け付けました。',failure:'送信できませんでした。もう一度お試しください。'},
+  de:{destinationCountry:'Das Zielland ist erforderlich.',fullName:'Der vollständige Name ist erforderlich.',email:'Geben Sie eine gültige E-Mail-Adresse ein.',phone:'Telefon- oder WhatsApp-Nummer ist erforderlich.',requirement:'Geben Sie mindestens 10 Zeichen ein.',generic:'Dieses Feld ist erforderlich.',review:'Bitte prüfen Sie die markierten Felder.',unconfigured:'Die Anfrageübermittlung ist noch nicht konfiguriert.',success:'Vielen Dank. Ihre Anfrage ist eingegangen.',failure:'Die Anfrage konnte nicht gesendet werden. Bitte erneut versuchen.'}
+}[locale];
+---
+<form class:list={['enquiry-form', { compact }]} id={id} data-enquiry-form data-endpoint={endpoint} data-required-message={t.form.required} data-messages={JSON.stringify({...formMessages,...enhancementCopy})} novalidate>
+  <div class="form-grid">
+    <label class="span-2">{t.form.product} <span aria-hidden="true">*</span><select name="product" required><option value="">—</option>{fruitProducts.map((product)=>{const name=localizeFruit(product,locale).name;return <option value={product.slug} selected={selectedProduct===name||selectedProduct===product.name||selectedProduct===product.slug}>{name}</option>})}<option value={OTHER_PRODUCT_VALUE}>{enhancementCopy.otherProduct}</option></select><small class="field-error" data-error-for="product"></small></label>
+    <label class="span-2 custom-product-field" data-custom-product hidden>{enhancementCopy.specifyProduct} <span aria-hidden="true">*</span><input name="customProductName" maxlength="120" placeholder={enhancementCopy.specifyPlaceholder}/><small class="field-error" data-error-for="customProductName"></small></label>
+    <label>{t.form.quantity} <input name="quantity" inputmode="decimal" placeholder="e.g. 20" maxlength="40" /></label>
+    <label>{t.form.unit} <select name="quantityUnit"><option value="">—</option><option>MT</option><option>KG</option><option>Containers</option><option>Units</option></select></label>
+    <label class="span-2">{t.form.destination} <span aria-hidden="true">*</span><input name="destinationCountry" required autocomplete="country-name" /><small class="field-error" data-error-for="destinationCountry"></small></label>
+    <fieldset class="span-2"><legend>{t.form.packaging}</legend><div class="choices"><label><input type="radio" name="packaging" value="Bulk packaging"/> Bulk</label><label><input type="radio" name="packaging" value="Retail packaging"/> Retail</label><label><input type="radio" name="packaging" value="Private label"/> Private label</label><label><input type="radio" name="packaging" value="Not sure" checked/> Not sure</label></div></fieldset>
+    <fieldset class="span-2"><legend>{t.form.shipping}</legend><div class="choices"><label><input type="radio" name="shippingTerms" value="FOB"/> FOB</label><label><input type="radio" name="shippingTerms" value="CFR"/> CFR</label><label><input type="radio" name="shippingTerms" value="CIF"/> CIF</label><label><input type="radio" name="shippingTerms" value="Not sure" checked/> Not sure</label></div></fieldset>
+    <label>{t.form.name} <span aria-hidden="true">*</span><input name="fullName" required autocomplete="name" /><small class="field-error" data-error-for="fullName"></small></label>
+    <label>{t.form.company} <input name="companyName" autocomplete="organization" maxlength="120" /></label>
+    <label>{t.form.email} <span aria-hidden="true">*</span><input type="email" name="email" required autocomplete="email" /><small class="field-error" data-error-for="email"></small></label>
+    <label>{t.form.phone} <span aria-hidden="true">*</span><input type="tel" name="phone" required autocomplete="tel" /><small class="field-error" data-error-for="phone"></small></label>
+    <label class="span-2">{t.form.details} <span aria-hidden="true">*</span><textarea name="requirement" rows={compact ? 3 : 5} required></textarea><small class="field-error" data-error-for="requirement"></small></label>
+    <label class="honeypot" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+    <input type="hidden" name="websiteLanguage" value={locale}/>
+    <input type="hidden" name="sourcePage" value="/"/>
+    <input type="hidden" name="submissionId" value=""/>
+  </div>
+  <button class="btn btn-primary submit-btn" type="submit"><span>{t.form.submit}</span><Send size={18}/></button>
+  <p class="form-note">{t.form.privacy}</p>
+  <div class="form-status" role="status" aria-live="polite"></div>
+</form>
+<style>
+  .enquiry-form{padding:2rem;border:1px solid #e5eaf0;border-radius:1rem;background:#fff;box-shadow:var(--shadow)}.enquiry-form.compact{padding:1.35rem;border:0;box-shadow:none}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.span-2{grid-column:1/-1}.enquiry-form label,.enquiry-form legend{color:#263a51;font-size:.86rem;font-weight:700}.enquiry-form input,.enquiry-form select,.enquiry-form textarea{width:100%;margin-top:.35rem;border:1px solid #cfd8e4;border-radius:.55rem;padding:.72rem .8rem;color:#15253a;background:#fbfcfa}.enquiry-form textarea{resize:vertical}.enquiry-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 17px) calc(50% - 2px),calc(100% - 12px) calc(50% - 2px);background-size:5px 5px;background-repeat:no-repeat}.enquiry-form fieldset{min-width:0;margin:0;padding:0;border:0}.choices{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem}.choices label{position:relative;cursor:pointer}.choices input{position:absolute;opacity:0}.choices label{border:1px solid #cfd8e4;border-radius:999px;padding:.45rem .72rem;background:#fff;font-weight:600}.choices label:has(input:checked){color:#fff;border-color:#07266c;background:#07266c}.choices label:has(input:focus-visible){outline:3px solid #57c900;outline-offset:2px}.submit-btn{width:100%;margin-top:1.2rem}.form-note{margin:.7rem 0 0;text-align:center;color:#64748b;font-size:.78rem}.integration-note{margin:.75rem 0 0;padding:.65rem;border-radius:.5rem;color:#7c4a03;background:#fff7df;font-size:.8rem}.field-error{display:block;min-height:.9rem;color:#b42318;font-weight:600}.enquiry-form [aria-invalid="true"]{border-color:#b42318}.form-status{margin-top:.8rem;font-weight:700}.form-status.error{color:#b42318}.form-status.success{color:#16730a}.honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden}@media(max-width:620px){.enquiry-form{padding:1.1rem}.form-grid{grid-template-columns:1fr}.span-2{grid-column:auto}}
+</style>
+<style>
+  .custom-product-field[hidden]{display:none}
+  .submit-btn[disabled]{cursor:wait;opacity:.72}
+  .form-status.success{padding:1rem;border-radius:.65rem;background:#edf8e8}
+</style>
+<script>
+  type FormField = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const OTHER_PRODUCT='other';
+
+  function syncCustomProduct(form:HTMLFormElement) {
+    const product=form.elements.namedItem('product') as HTMLSelectElement|null;
+    const custom=form.elements.namedItem('customProductName') as HTMLInputElement|null;
+    const wrapper=form.querySelector<HTMLElement>('[data-custom-product]');
+    const show=product?.value===OTHER_PRODUCT;
+    if(wrapper) wrapper.hidden=!show;
+    if(custom){custom.required=Boolean(show);if(!show){custom.value='';custom.removeAttribute('aria-invalid');const error=form.querySelector<HTMLElement>('[data-error-for="customProductName"]');if(error)error.textContent=''}}
+  }
+
+  function validate(form:HTMLFormElement) {
+    const messages:Record<string,string>=JSON.parse(form.dataset.messages||'{}');
+    let valid = true;
+    form.querySelectorAll<FormField>('[required]').forEach(field => {
+      let message = '';
+      if (!field.value.trim()) message = field.name==='product'?(messages.selectProduct||messages.generic||'Please select a product.'):field.name==='customProductName'?(messages.customRequired||messages.generic||'Please specify the product name.'):(messages[field.name] || messages.generic || 'This field is required.');
+      else if (field.name === 'email' && !/^\S+@\S+\.\S+$/.test(field.value)) message = messages.email ?? '';
+      else if (field.name === 'phone' && field.value.replace(/\D/g,'').length < 7) message = messages.phone ?? '';
+      else if (field.name === 'requirement' && field.value.trim().length < 10) message = messages.requirement ?? '';
+      field.setAttribute('aria-invalid', String(Boolean(message)));
+      const error = form.querySelector<HTMLElement>(`[data-error-for="${field.name}"]`);
+      if (error) error.textContent = message;
+      if (message) valid = false;
+    });
+    return valid;
+  }
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry-form]').forEach(form => {
+    const product=form.elements.namedItem('product') as HTMLSelectElement|null;
+    product?.addEventListener('change',()=>syncCustomProduct(form));
+    syncCustomProduct(form);
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(form.dataset.submitting==='true')return;
+      const status=form.querySelector<HTMLElement>('.form-status');
+      status?.classList.remove('error','success');
+      const messages:Record<string,string>=JSON.parse(form.dataset.messages||'{}');
+      syncCustomProduct(form);
+      if(!validate(form)){if(status){status.textContent=messages.review||form.dataset.requiredMessage||'Please review the highlighted fields.';status.classList.add('error')}form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();return}
+      const endpoint=form.dataset.endpoint;
+      if(!endpoint){if(status){status.textContent=messages.unconfigured||'Enquiry submission is not configured yet.';status.classList.add('error')}return}
+      const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      const buttonText=button?.querySelector<HTMLElement>('span');
+      const originalButtonText=buttonText?.textContent||'';
+      const sourcePage=form.elements.namedItem('sourcePage') as HTMLInputElement|null;
+      const submissionId=form.elements.namedItem('submissionId') as HTMLInputElement|null;
+      if(sourcePage)sourcePage.value=window.location.pathname;
+      if(submissionId)submissionId.value=crypto.randomUUID();
+      form.dataset.submitting='true';
+      if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+      if(buttonText)buttonText.textContent=messages.loading||'Submitting enquiry…';
+      try{
+        const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+        const result=await response.json().catch(()=>({})) as {ok?:boolean;referenceId?:string};
+        if(!response.ok||!result.ok||!result.referenceId)throw new Error('SUBMISSION_FAILED');
+        form.reset();syncCustomProduct(form);
+        if(status){status.innerHTML=`<strong>${messages.successTitle||'Thank you for your enquiry!'}</strong><br>${messages.successBody||'Your requirement has been submitted successfully.'}<br><small>${messages.reference||'Enquiry reference'}: <b>${result.referenceId}</b></small>`;status.classList.add('success')}
+      }catch{
+        if(status){status.textContent=messages.failure||'Unable to submit your enquiry at the moment. Please try again or contact us directly via WhatsApp.';status.classList.add('error')}
+      }finally{
+        delete form.dataset.submitting;
+        if(button){button.disabled=false;button.removeAttribute('aria-busy')}
+        if(buttonText)buttonText.textContent=originalButtonText;
+      }
+    });
+  });
+</script>
