@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:vercel": "vercel dev",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"
@@ -26,7 +27,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.6",
     "@types/nodemailer": "^8.0.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vercel": "^50.44.0"
   },
   "overrides": {
     "esbuild": ">=0.28.1"
