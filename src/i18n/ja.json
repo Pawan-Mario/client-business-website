@@ -7,5 +7,5 @@
   "shipping": {"illustrative":"例示ルート — ライブ船舶追跡ではありません","middleEast":"中東","europe":"欧州","northAmerica":"北米","africa":"アフリカ","southEastAsia":"東南アジア","eastAsia":"東アジア","destination":"仕向港","transit":"参考輸送日数","loading":"参考積出港","pause":"自動切替を停止","play":"自動切替を再開","days":"日"},
   "form": {"title":"要件を送信","required":"* は必須項目です。","product":"製品","quantity":"数量","unit":"数量単位","destination":"仕向国","packaging":"包装希望","shipping":"取引条件","name":"氏名","company":"会社名","email":"メール","phone":"電話 / WhatsApp","details":"要件詳細","submit":"問い合わせを送信","pending":"送信連携は未設定です。公開前にエンドポイントを設定してください。","privacy":"情報はお問い合わせへの回答にのみ使用します。"},
   "footer": {"start":"調達相談を始める","title":"信頼できるグローバル取引パートナーシップを。","text":"調達要件をチームにお知らせください。","categories":"製品カテゴリー","links":"クイックリンク","contact":"お問い合わせ","addressPending":"確認済み住所を追加予定","emailPending":"業務メールを追加予定","phonePending":"業務電話を追加予定","rights":"無断転載を禁じます。"},
-  "common": {"learnMore":"詳しく見る","viewProducts":"製品を見る","contactUs":"お問い合わせ","draft":"ドラフト","home":"ホーム","getDirections":"経路を見る","mapNote":"地図は提供された地域を示し、正確な事務所所在地を保証しません。","chat":"輸出チームとチャット"}
+  "common": {"learnMore":"詳しく見る","viewProducts":"製品を見る","contactUs":"お問い合わせ","draft":"ドラフト","home":"ホーム","getDirections":"経路を見る","mapNote":"地図は提供された地域を示し、正確な事務所所在地を保証しません。","chat":"輸出チームとチャット","whatsapp":"WhatsApp","businessAddress":"事業所住所"}
 }

@@ -7,7 +7,7 @@ export const company = {
   phone: '+91 9137808109',
   whatsapp: '919137808109',
   location: 'India',
-  address: '',
+  address: 'Sangharsh Nagar, Chandivali, Powai, Mumbai, Maharashtra 400072, India',
   siteUrl: import.meta.env.SITE || 'https://www.mahakalglobalexim.com',
   social: { linkedin: '', facebook: '', instagram: '' },
   mapLocation: {

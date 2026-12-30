@@ -1,0 +1,46 @@
+﻿---
+import { Mail, MapPin, MessageCircle, Phone } from '@lucide/astro';
+import { company } from '@/data/company';
+import type { Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/utils';
+import GoogleMap from '@/components/common/GoogleMap.astro';
+import SocialLinks from '@/components/common/SocialLinks.astro';
+
+interface Props { locale?: Locale }
+const { locale = 'en' } = Astro.props;
+const t = getDictionary(locale);
+const phoneHref = company.phone ? `tel:${company.phone.replace(/[^+\d]/g, '')}` : undefined;
+const whatsappHref = company.whatsapp ? `https://wa.me/${company.whatsapp.replace(/\D/g, '')}` : undefined;
+---
+<aside class="contact-details">
+  <span class="eyebrow">{t.footer.contact}</span>
+  <h2 class="heading">{t.footer.contact}</h2>
+  <div class="contact-cards">
+    {company.phone && <div><span class="icon-box"><Phone/></span><p><small>{t.form.phone}</small><a href={phoneHref}>{company.phone}</a></p></div>}
+    {company.whatsapp && <div><span class="icon-box"><MessageCircle/></span><p><small>{t.common.whatsapp}</small><a href={whatsappHref} target="_blank" rel="noopener noreferrer">{company.phone}</a></p></div>}
+    {company.email && <div><span class="icon-box"><Mail/></span><p><small>{t.form.email}</small><a href={`mailto:${company.email}`}>{company.email}</a></p></div>}
+    {company.address && <div><span class="icon-box"><MapPin/></span><p><small>{t.common.businessAddress}</small><a href={company.mapLocation.directionsUrl} target="_blank" rel="noopener noreferrer">{company.name}<br/>{company.address}</a></p></div>}
+  </div>
+  <SocialLinks includeWhatsApp={false}/>
+  <GoogleMap locale={locale}/>
+</aside>
+<style>
+  .contact-details{min-width:0}
+  .contact-details h2{margin:.45rem 0 1.1rem}
+  .contact-cards{display:grid;gap:.75rem}
+  .contact-cards>div{display:flex;min-width:0;align-items:center;gap:1rem;padding:1rem;border:1px solid #dce4ec;border-radius:.8rem;background:#fff}
+  .contact-cards p{min-width:0;margin:0}
+  .contact-cards small,.contact-cards a{display:block}
+  .contact-cards small{color:#238a12;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+  .contact-cards a{color:#1d344e;font-weight:700;overflow-wrap:anywhere}
+  .contact-details :global(.social-links){margin-top:1rem}
+  .contact-details :global(.social-links a){color:#07266c;border-color:#dce4ec}
+  .contact-details :global(.map-section){padding:1.25rem 0 0;background:transparent}
+  .contact-details :global(.map-section > .container){width:100%;max-width:none;margin:0}
+  .contact-details :global(.map-head){display:block}
+  .contact-details :global(.map-head .eyebrow),.contact-details :global(.map-head h2),.contact-details :global(.map-head p){display:none}
+  .contact-details :global(.map-head .btn){margin:0 0 .8rem}
+  .contact-details :global(.map-frame){min-height:350px}
+  @media(max-width:650px){.contact-details :global(.map-frame),.contact-details :global(.map-frame iframe){height:280px;min-height:280px}}
+</style>
+

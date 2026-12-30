@@ -1,14 +1,16 @@
 ---
 import { Image } from 'astro:assets';
 import { Leaf, Pause, Play } from '@lucide/astro';
-import { fruitProducts, localizeFruit } from '@/data/fruits';
+import { fruitProducts, localizeFruit, type FruitProduct } from '@/data/fruits';
+import type { ImageMetadata } from 'astro';
 import type { Locale } from '@/i18n/config';
 interface Props { locale?:Locale }
 const { locale='en' }=Astro.props;
-const products=fruitProducts.map((product)=>({product,...localizeFruit(product,locale)}));
-const first=products[0]!;
+const imageProducts = fruitProducts.filter((product): product is FruitProduct & { image: ImageMetadata } => product.image !== undefined);
+const products=imageProducts.map((product)=>({product,...localizeFruit(product,locale)}));
+const first=products[0];
 ---
-<div class="fruit-carousel" data-fruit-carousel aria-roledescription="carousel" aria-label="Fresh fruit product showcase">
+{first && <div class="fruit-carousel" data-fruit-carousel aria-roledescription="carousel" aria-label="Fresh fruit product showcase">
   <div class="orbit-ring orbit-outer" aria-hidden="true"></div>
   <div class="orbit-ring orbit-inner" aria-hidden="true"></div>
   <div class="orbit-items" data-orbit-items>
@@ -25,7 +27,7 @@ const first=products[0]!;
     </div>
   </div>
   <button class="carousel-toggle" type="button" data-carousel-toggle aria-label="Pause fruit carousel" aria-pressed="false"><Pause class="pause-icon" size={17}/><Play class="play-icon" size={17}/><span>Pause</span></button>
-</div>
+</div>}
 
 <script>
   import gsap from 'gsap';

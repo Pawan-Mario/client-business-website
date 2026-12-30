@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
-import { OTHER_PRODUCT_VALUE, productNameBySlug, type ProductSlug } from '../src/data/product-catalog';
+import { OTHER_PRODUCT_VALUE, productNameBySlug } from '../src/data/product-catalog';
 import { enquirySchema, type EnquiryInput } from '../src/utils/validation';
 
 const MAX_BODY_BYTES = 32 * 1024;
@@ -100,16 +100,15 @@ function referenceId(date: Date) {
 
 function resolvedProduct(data: EnquiryInput) {
   return data.product === OTHER_PRODUCT_VALUE
-    ? data.customProductName
-    : productNameBySlug[data.product as ProductSlug];
+    ? data.customProductName.trim() || undefined
+    : productNameBySlug[data.product];
 }
 
 function emailRows(rows: Array<[string, string | undefined]>) {
   return rows.map(([label, value]) => `<tr><td style="padding:10px 12px;border-bottom:1px solid #e5eaf0;color:#64748b;width:38%;vertical-align:top">${escapeHtml(label)}</td><td style="padding:10px 12px;border-bottom:1px solid #e5eaf0;color:#15253a;font-weight:600;white-space:pre-wrap">${escapeHtml(display(value))}</td></tr>`).join('');
 }
 
-function buildEmail(data: EnquiryInput, submittedAt: Date, enquiryReference: string) {
-  const productName = resolvedProduct(data);
+function buildEmail(data: EnquiryInput, productName: string, submittedAt: Date, enquiryReference: string) {
   const customerRows: Array<[string, string | undefined]> = [
     ['Full Name', data.fullName], ['Company Name', data.companyName], ['Email Address', data.email],
     ['Phone / WhatsApp Number', data.phone], ['Destination Country', data.destinationCountry],
@@ -166,12 +165,16 @@ export async function handleQuoteRequest(request: Request): Promise<Response> {
     const fields = Object.fromEntries(parsed.error.issues.map((issue) => [String(issue.path[0] || 'form'), issue.message]));
     return json({ ok: false, error: 'Validation failed', fields }, 422, origin);
   }
+  const productName = resolvedProduct(parsed.data);
+  if (!productName) {
+    return json({ ok: false, error: 'Validation failed', fields: { product: 'Select a valid product' } }, 422, origin);
+  }
   if (parsed.data.website) return json({ ok: false, error: 'Invalid submission' }, 400, origin);
   if (!reserveSubmission(parsed.data.submissionId, now)) return json({ ok: false, error: 'Duplicate submission' }, 409, origin);
 
   const submittedAt = new Date(now);
   const enquiryReference = referenceId(submittedAt);
-  const email = buildEmail(parsed.data, submittedAt, enquiryReference);
+  const email = buildEmail(parsed.data, productName, submittedAt, enquiryReference);
   const transporter = nodemailer.createTransport({
     host: environment.SMTP_HOST,
     port: environment.SMTP_PORT,
